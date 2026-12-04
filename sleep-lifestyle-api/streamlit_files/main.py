@@ -13,8 +13,8 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-app = FastAPI(title="Movie Analysis API")
-df = pd.read_csv(Path("data") / "class20_movies.csv")
+app = FastAPI(title="Sleep Analysis API")
+df = pd.read_csv(Path("sleep-lifestyle-api") / ("fixtures") / ("sample_sleep.csv"))
 
 
 @app.get("/analysis/genres", response_model=list[dict])
