@@ -13,69 +13,35 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-st.title("Movie Explorer")
-st.write("Explore genre summaries and yearly rating trends.")
+st.title("How Does Sleep Impact Your Health?")
+st.write("Input your data to find out.")
 
-st.header("Which genres have the highest average ratings?")
-min_movies = st.slider("Minimum movies per genre", 1, 6, 3)
+
+#Fixture #1
+st.header("How much sleep do you average per night?")
+min_hours = st.slider("Sleep amount, in hours",
+                    min_value=5.8,
+                    max_value=8.5,
+                    value=6,
+                    step= 0.1)
 
 try:
-    records = fetch_records("/analysis/genres", {"min_movies": min_movies})
+    records = fetch_records("/sleep/stats", {"min_hours": min_hours})
 except requests.RequestException as error:
-    logger.warning(f"Cannot retrieve genre summary: {error}")
-    st.error("Cannot load genre data. Check that the API is running.")
+    logger.warning(f"Cannot retrieve sleep data summary: {error}")
+    st.error("Cannot load health data. Check that the API is running.")
     st.stop()
 
 if not records:
-    st.info("No genres match this minimum movie count.")
+    st.info("No sleep data matches your input.")
 else:
-    genre_df = pd.DataFrame(records)
-    st.dataframe(genre_df, hide_index=True)
-    st.bar_chart(genre_df, x="genre", y="average_rating")
-    logger.info(f"Displayed genre summary: groups={len(genre_df)}")
+    st.write(f"According to your input, you average {min_hours} hours of sleep per night.")
+    first_record = records[0]
+    st.write(f"Your average stress is estimated to be {first_record["average_stress"]} out of 10.")
+    st.write(f"Your average sleep quality is estimated to be {first_record["average_quality"]} out of 10.")
 
-
-st.header("How have ratings changed over time?")
-window = st.slider("Rolling window (yearly observations)", 1, 6, 3)
-
-try:
-    records = fetch_records("/analysis/years", {"window": window})
-except requests.RequestException as error:
-    logger.warning(f"Cannot retrieve year trend: {error}")
-    st.error("Cannot load year data. Check that the API is running.")
-    st.stop()
-
-if not records:
-    st.info("No years match this window count.")
-else:
-    year_df = pd.DataFrame(records)
-    st.dataframe(year_df, hide_index=True)
-    st.header("Two lines: compare trends")
-    st.line_chart(year_df, x="release_year", y=["average_rating", "rolling_rating"])
-
-    logger.info(f"Displayed year trend: groups={len(genre_df)}")
-
-
-
-st.header("Which movies meet your minimum rating?")
-min_rating = st.slider("Minimum movie rating", 0.0, 10.0, 8.0, 0.5)
-
-# TODO: Use fetch_records() to request /movies/filter with min_rating.
-# Catch requests.RequestException, show an error, and call st.stop().
-# If the list is empty, show an informational message.
-# Otherwise, display the returned records as a DataFrame table.
-# Log the displayed row count and minimum rating at INFO.
-try:
-    records = fetch_records("/movies/filter", {"min_rating": min_rating})
-except requests.RequestException as error:
-    logger.warning(f"Cannot retrieve movies: {error}")
-    st.error("Cannot load year data. Check that the API is running.")
-    st.stop()
-
-if not records:
-    st.info("No movie ratings match this min_rating.")
-else:
-    movie_df = pd.DataFrame(records)
-    st.dataframe(movie_df, hide_index=True)
-
-    logger.info(f"Displayed movies: groups={len(movie_df)}")
+    sleep_df = pd.DataFrame(records)
+    st.line_chart(sleep_df,
+        x="sleep_duration",
+        y=["average_stress", "average_quality"],
+        color=["#FF0000", "#00FF00"])

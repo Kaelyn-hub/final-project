@@ -49,3 +49,8 @@ class SleepDataResponse(BaseModel):
 class SleepProcessingReport(BaseModel):
     validation_rows_removed: int
     cleaning_report: dict
+
+class SleepStatsResponse(BaseModel):
+    sleep_duration: float
+    average_stress: float
+    average_quality: float

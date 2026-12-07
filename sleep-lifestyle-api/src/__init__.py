@@ -4,6 +4,7 @@ from .models import (
     SleepUploadInfo,
     SleepDataResponse,
     SleepProcessingReport,
+    SleepStatsResponse
 )
 from .storage import SleepStorage
 from .utils import setup_logging
