@@ -19,9 +19,10 @@ tab1, tab2, tab3, tab4 = st.tabs(["Sleep By Occupation", "Sleep Duration and Hea
 
 
 #Kaelyn's feature:
+
 with tab1: 
     st.title("Sleep Health Explorer")
-    st.write("Explore how sleep duration, sleep quality, and stress levels vary")
+    st.write("Explore how sleep duration, sleep quality, and stress levels vary by occupation")
 
     st.header("How does sleep vary by occupation?")
 
