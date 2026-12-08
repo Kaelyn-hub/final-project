@@ -1,6 +1,7 @@
 import io
 import logging
 from pathlib import Path
+from typing import Literal
 
 import pandas as pd
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
@@ -14,6 +15,7 @@ from src import (
     SleepDataResponse,
     SleepProcessingReport,
     SleepStatsResponse,
+    SleepProfileResponse,
     setup_logging,
     log_requests,
 )
@@ -25,6 +27,8 @@ from data_pipeline import (
     process_data,
     validate_dataframe,
 )
+
+from src.age_gender import summarize_age_gender
 
 setup_logging(verbose=True)
 logger = logging.getLogger(__name__)
@@ -243,3 +247,30 @@ def get_sleep_stats(
     stats = stats.round(2)
 
     return stats.to_dict(orient="records")
+
+
+
+@app.get("/sleep/profile", response_model=SleepProfileResponse)
+def get_sleep_profile(
+    age: int = Query(default=35, ge=18, le=100),
+    age_range: int = Query(default=5, ge=0, le=30),
+    gender: Literal["All", "Male", "Female"] = Query(default="All"),
+):
+    params = {"age": age, "age_range": age_range, "gender": gender}
+
+    cached = cache.get_params("sleep_profile", params)
+    if cached is not None:
+        logger.info("Cache hit for sleep profile: %s", params)
+        return cached
+
+    df = storage.get()
+    if df.empty:
+        raise HTTPException(
+            status_code=404, detail="No records loaded. Upload the dataset first."
+        )
+
+    result = summarize_age_gender(df, age, age_range, gender)
+    cache.set_params("sleep_profile", params, result)
+
+    logger.info("Sleep profile: %s, count=%s", params, result["count"])
+    return result
