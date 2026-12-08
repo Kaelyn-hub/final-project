@@ -22,7 +22,7 @@ st.header("How much sleep do you average per night?")
 min_hours = st.slider("Sleep amount, in hours",
                     min_value=5.8,
                     max_value=8.5,
-                    value=6,
+                    value=6.0,
                     step= 0.1)
 
 try:
@@ -45,3 +45,8 @@ else:
         x="sleep_duration",
         y=["average_stress", "average_quality"],
         color=["#FF0000", "#00FF00"])
+
+from features import age_gender
+
+st.divider()
+age_gender.render()
