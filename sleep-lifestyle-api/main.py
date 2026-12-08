@@ -13,6 +13,7 @@ from src import (
     SleepUploadInfo,
     SleepDataResponse,
     SleepProcessingReport,
+    SleepStatsResponse,
     setup_logging,
     log_requests,
 )
@@ -222,3 +223,23 @@ def occupation_summary():
     summary = summary.round(2)
     result = summary.to_dict(orient="records")
     return result
+
+@app.get("/sleep/stats", response_model=list[SleepStatsResponse])
+def get_sleep_stats(
+    min_hours: float = Query(default=5.8, ge=5.8)):
+        
+    df = storage.get()
+    filtered_df = df[df["sleep_duration"] >= min_hours]
+
+    if filtered_df.empty:
+        raise HTTPException(status_code=404, detail="No sleep data matches input")
+
+    stats = (
+        filtered_df.groupby("sleep_duration").agg(
+            average_stress = ("stress_level", "mean"),
+            average_quality = ("sleep_quality", "mean"),
+        )
+        .reset_index())
+    stats = stats.round(2)
+
+    return stats.to_dict(orient="records")
