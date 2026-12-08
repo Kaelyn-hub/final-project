@@ -217,3 +217,25 @@ def get_sleep_stats(
     stats = stats.round(2)
 
     return stats.to_dict(orient="records")
+
+# Jacy: Sleep Disorder Comparison
+@app.get("/sleep/disorders")
+def get_sleep_disorder_stats():
+    df = storage.get()
+
+    if df.empty:
+        return []
+
+    stats = (
+        df.groupby("sleep_disorder", dropna=False)
+        .agg(
+            average_quality=("sleep_quality", "mean"),
+            average_stress=("stress_level", "mean"),
+        )
+        .reset_index()
+    )
+
+    stats["sleep_disorder"] = stats["sleep_disorder"].fillna("None")
+    stats = stats.round(2)
+
+    return stats.to_dict(orient="records")
