@@ -6,6 +6,7 @@ import streamlit as st
 
 from api_client import fetch_records
 from jacy_feature import show_jacy_feature
+from features import age_gender
 
 logging.basicConfig(
     level=logging.DEBUG,
@@ -147,39 +148,18 @@ with tab2:
             y=["average_stress", "average_quality"],
             color=["#1B18E5", "#56ACF3"])
 
+
+
 with tab3:
-    #test
-    print("hi")
-with tab4:
-    #test
-    print("hi")
-try:
-    records = fetch_records("/sleep/stats", {"min_hours": min_hours})
-except requests.RequestException as error:
-    logger.warning(f"Cannot retrieve sleep data summary: {error}")
-    st.error("Cannot load health data. Check that the API is running.")
-    st.stop()
-
-if not records:
-    st.info("No sleep data matches your input.")
-else:
-    st.write(f"According to your input, you average {min_hours} hours of sleep per night.")
-    first_record = records[0]
-    st.write(f"Your average stress is estimated to be {first_record["average_stress"]} out of 10.")
-    st.write(f"Your average sleep quality is estimated to be {first_record["average_quality"]} out of 10.")
-
-    sleep_df = pd.DataFrame(records)
-    st.line_chart(sleep_df,
-        x="sleep_duration",
-        y=["average_stress", "average_quality"],
-        color=["#FF0000", "#00FF00"])
     
+    st.divider()
+    show_jacy_feature()
 
-st.divider()
-show_jacy_feature()
+
 
 # import Bridget's feature
-from features import age_gender
+with tab4:
+    #from features import age_gender
 
-st.divider()
-age_gender.render()
+    st.divider()
+    age_gender.render()
