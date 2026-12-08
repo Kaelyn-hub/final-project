@@ -46,6 +46,7 @@ else:
         y=["average_stress", "average_quality"],
         color=["#FF0000", "#00FF00"])
 
+# import Bridget's feature
 from features import age_gender
 
 st.divider()
