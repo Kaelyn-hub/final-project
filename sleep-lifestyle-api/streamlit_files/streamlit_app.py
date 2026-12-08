@@ -5,6 +5,7 @@ import requests
 import streamlit as st
 
 from api_client import fetch_records
+from jacy_feature import show_jacy_feature
 
 logging.basicConfig(
     level=logging.DEBUG,
@@ -145,6 +146,10 @@ else:
         x="sleep_duration",
         y=["average_stress", "average_quality"],
         color=["#FF0000", "#00FF00"])
+    
+
+st.divider()
+show_jacy_feature()
 
 # import Bridget's feature
 from features import age_gender
