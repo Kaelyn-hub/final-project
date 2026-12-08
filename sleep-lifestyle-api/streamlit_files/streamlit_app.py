@@ -15,7 +15,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-tab1, tab2, tab3, tab4 = st.tabs(["Sleep By Occupation", "Sleep Duration and Health", "Age/Gender Profile", "Sleep Disorder Insights"])
+tab1, tab2, tab3, tab4 = st.tabs(["Sleep By Occupation", "Sleep Duration and Health", "Sleep Disorder Insights", "Age/Gender Profile"])
 
 
 #Kaelyn's feature:
