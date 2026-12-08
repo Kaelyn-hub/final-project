@@ -13,69 +13,103 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-st.title("Movie Explorer")
-st.write("Explore genre summaries and yearly rating trends.")
 
-st.header("Which genres have the highest average ratings?")
-min_movies = st.slider("Minimum movies per genre", 1, 6, 3)
+
+
+
+
+
+#Kaelyn's feature:
+
+st.title("Sleep Health Explorer")
+st.write("Explore how sleep duration, sleep quality, and stress levels vary")
+
+st.header("How does sleep vary by occupation?")
 
 try:
-    records = fetch_records("/analysis/genres", {"min_movies": min_movies})
+    records = fetch_records("/occupation-summary")
 except requests.RequestException as error:
-    logger.warning(f"Cannot retrieve genre summary: {error}")
-    st.error("Cannot load genre data. Check that the API is running.")
+    logger.warning(f"Cannot retrieve occupation summary: {error}")
+    st.error("Cannot load occupation data. Check that the API is running.")
     st.stop()
 
 if not records:
-    st.info("No genres match this minimum movie count.")
+    st.info("No occupation data available.")
 else:
-    genre_df = pd.DataFrame(records)
-    st.dataframe(genre_df, hide_index=True)
-    st.bar_chart(genre_df, x="genre", y="average_rating")
-    logger.info(f"Displayed genre summary: groups={len(genre_df)}")
+    occupation_df = pd.DataFrame(records)
 
+    # user can select an occupation
+    occupations = occupation_df["occupation"].tolist()
 
-st.header("How have ratings changed over time?")
-window = st.slider("Rolling window (yearly observations)", 1, 6, 3)
+    selected_occupation = st.selectbox(
+        "Choose an occupation",
+        occupations
+    )
 
-try:
-    records = fetch_records("/analysis/years", {"window": window})
-except requests.RequestException as error:
-    logger.warning(f"Cannot retrieve year trend: {error}")
-    st.error("Cannot load year data. Check that the API is running.")
-    st.stop()
+    # Then retrieves data for selected occupation
+    selected_data = occupation_df[
+        occupation_df["occupation"] == selected_occupation].iloc[0]
+    
+    overall_sleep = (
+        occupation_df["avg_sleep_duration"] * occupation_df["total_people"]
+    ).sum() / occupation_df["total_people"].sum()
 
-if not records:
-    st.info("No years match this window count.")
-else:
-    year_df = pd.DataFrame(records)
-    st.dataframe(year_df, hide_index=True)
-    st.header("Two lines: compare trends")
-    st.line_chart(year_df, x="release_year", y=["average_rating", "rolling_rating"])
+    overall_quality = (
+        occupation_df["avg_sleep_quality"] * occupation_df["total_people"]
+    ).sum() / occupation_df["total_people"].sum()
 
-    logger.info(f"Displayed year trend: groups={len(genre_df)}")
+    overall_stress = (
+        occupation_df["avg_stress_level"] * occupation_df["total_people"]
+    ).sum() / occupation_df["total_people"].sum()
 
+    st.subheader(f"Sleep statistics for {selected_occupation}")
 
+    col1, col2, col3 = st.columns(3)
 
-st.header("Which movies meet your minimum rating?")
-min_rating = st.slider("Minimum movie rating", 0.0, 10.0, 8.0, 0.5)
+    col1.metric(
+        "Average Sleep",
+        f"{selected_data['avg_sleep_duration']} hours",
+        delta=f"{selected_data['avg_sleep_duration'] - overall_sleep:.2f} hrs vs. overall"
+    )
 
-# TODO: Use fetch_records() to request /movies/filter with min_rating.
-# Catch requests.RequestException, show an error, and call st.stop().
-# If the list is empty, show an informational message.
-# Otherwise, display the returned records as a DataFrame table.
-# Log the displayed row count and minimum rating at INFO.
-try:
-    records = fetch_records("/movies/filter", {"min_rating": min_rating})
-except requests.RequestException as error:
-    logger.warning(f"Cannot retrieve movies: {error}")
-    st.error("Cannot load year data. Check that the API is running.")
-    st.stop()
+    col2.metric(
+        "Average Sleep Quality",
+        f"{selected_data['avg_sleep_quality']}/10",
+        delta=f"{selected_data['avg_sleep_quality'] - overall_quality:.2f} vs. overall"
+    )
 
-if not records:
-    st.info("No movie ratings match this min_rating.")
-else:
-    movie_df = pd.DataFrame(records)
-    st.dataframe(movie_df, hide_index=True)
+    col3.metric(
+        "Average Stress Level",
+        f"{selected_data['avg_stress_level']}/10",
+        delta=f"{selected_data['avg_stress_level'] - overall_stress:.2f} vs. overall",
+        delta_color="inverse"
+    )
 
-    logger.info(f"Displayed movies: groups={len(movie_df)}")
+    st.write(f"Number of people in this occupation: {selected_data['total_people']}")
+
+    st.subheader("Compare occupations")
+
+    st.write("Average sleep duration by occupation")
+    st.bar_chart(
+        occupation_df,
+        x="occupation",
+        y="avg_sleep_duration"
+    )
+
+    st.write("Average sleep quality by occupation")
+    st.bar_chart(
+        occupation_df,
+        x="occupation",
+        y="avg_sleep_quality"
+    )
+
+    st.write("Average stress level by occupation")
+    st.bar_chart(
+        occupation_df,
+        x="occupation",
+        y="avg_stress_level"
+    )
+
+    logger.info(
+        f"Displayed occupation summary: groups={len(occupation_df)}"
+    )

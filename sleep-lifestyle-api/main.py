@@ -195,3 +195,30 @@ def process_records(config: ProcessConfig):
         "validation_rows_removed": validation_rows_removed,
         "cleaning_report": cleaning_report,
     }
+
+#Kaelyn's Feature:
+
+@app.get("/occupation-summary", response_model=list[dict])
+def occupation_summary():
+    df = storage.get()
+
+    if df.empty:
+        raise HTTPException(
+            status_code=400,
+            detail="No sleep records available."
+        )
+
+    summary = (
+        df.groupby("occupation")
+        .agg(
+            total_people=("person_id", "count"),
+            avg_sleep_duration=("sleep_duration", "mean"),
+            avg_sleep_quality=("sleep_quality", "mean"),
+            avg_stress_level=("stress_level", "mean"),
+        )
+        .reset_index()
+    )
+
+    summary = summary.round(2)
+    result = summary.to_dict(orient="records")
+    return result
