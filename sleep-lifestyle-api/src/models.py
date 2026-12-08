@@ -54,3 +54,19 @@ class SleepStatsResponse(BaseModel):
     sleep_duration: float
     average_stress: float
     average_quality: float
+
+
+class GroupAverages(BaseModel):
+    avg_sleep_duration: float
+    avg_sleep_quality: float
+    avg_stress_level: float
+
+
+class SleepProfileResponse(BaseModel):
+    age_min: int
+    age_max: int
+    gender: str
+    count: int
+    group: GroupAverages | None = None
+    overall: GroupAverages
+    small_group: bool
