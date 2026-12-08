@@ -147,6 +147,8 @@ with tab2:
             y=["average_stress", "average_quality"],
             color=["#1B18E5", "#56ACF3"])
 
+
+
 with tab3:
 
     try:
@@ -172,6 +174,7 @@ with tab3:
     
     st.divider()
     show_jacy_feature()
+
 
 
 # import Bridget's feature
