@@ -1,12 +1,11 @@
 import logging
-
 import pandas as pd
 import requests
 import streamlit as st
-
 from api_client import fetch_records
 from jacy_feature import show_jacy_feature
 from features import age_gender
+import matplotlib.pyplot as plt
 
 logging.basicConfig(
     level=logging.DEBUG,
@@ -19,9 +18,10 @@ tab1, tab2, tab3, tab4 = st.tabs(["Sleep By Occupation", "Sleep Duration and Hea
 
 
 #Kaelyn's feature:
+
 with tab1: 
     st.title("Sleep Health Explorer")
-    st.write("Explore how sleep duration, sleep quality, and stress levels vary")
+    st.write("Explore how sleep duration, sleep quality, and stress levels vary by occupation")
 
     st.header("How does sleep vary by occupation?")
 
@@ -113,11 +113,10 @@ with tab1:
             f"Displayed occupation summary: groups={len(occupation_df)}"
         )
 
-
+#Sam's feature
 with tab2:
-    st.title("How Does Sleep Impact Your Health?")
+    st.title("How Does Sleep Duration Impact Your Health?")
     st.write("Input your data to find out.")
-
 
     #Predicted Health Based on Sleep Duration
     st.header("How much sleep do you average per night?")
@@ -129,6 +128,7 @@ with tab2:
 
     try:
         records = fetch_records("/sleep/stats", {"min_hours": min_hours})
+        logger.info(f"Sleep duration recorded: {min_hours} hours")
     except requests.RequestException as error:
         logger.warning(f"Cannot retrieve sleep data summary: {error}")
         st.error("Cannot load health data. Check that the API is running.")
@@ -136,6 +136,7 @@ with tab2:
 
     if not records:
         st.info("No sleep data matches your input.")
+        logger.info("No sleep data matches input")
     else:
         st.write(f"According to your input, you average {min_hours} hours of sleep per night.")
         first_record = records[0]
@@ -145,21 +146,25 @@ with tab2:
         sleep_df = pd.DataFrame(records)
         st.line_chart(sleep_df,
             x="sleep_duration",
+            x_label = "Sleep Duration (Hours)",
             y=["average_stress", "average_quality"],
-            color=["#1B18E5", "#56ACF3"])
+            color=["#085F27", "#05C85D"])
 
+        st.area_chart(sleep_df,
+            x="sleep_duration",
+            x_label= "Sleep Duration (Hours)",
+            y=["average_stress", "average_quality"],
+            stack= "normalize",
+            color=["#56ACF3", "#1B18E5"])
 
 
 with tab3:
     
-    st.divider()
     show_jacy_feature()
 
 
 
 # import Bridget's feature
 with tab4:
-    #from features import age_gender
-
-    st.divider()
+    
     age_gender.render()
