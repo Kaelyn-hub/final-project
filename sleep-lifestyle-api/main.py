@@ -250,12 +250,20 @@ def get_sleep_stats(
     return stats.to_dict(orient="records")
 
 
+
 # Jacy: Sleep Disorder Comparison
 @app.get("/sleep/disorders")
 def get_sleep_disorder_stats():
+    cached = cache.get_params("sleep_disorders", {})
+
+    if cached is not None:
+        logger.info("Cache hit for sleep disorder statistics")
+        return cached
+
     df = storage.get()
 
     if df.empty:
+        logger.warning("No sleep records available for disorder statistics")
         return []
 
     stats = (
@@ -270,7 +278,16 @@ def get_sleep_disorder_stats():
     stats["sleep_disorder"] = stats["sleep_disorder"].fillna("None")
     stats = stats.round(2)
 
-    return stats.to_dict(orient="records")
+    result = stats.to_dict(orient="records")
+
+    cache.set_params("sleep_disorders", {}, result)
+
+    logger.info(
+        "Calculated sleep disorder statistics: groups=%s",
+        len(result)
+    )
+
+    return result
 
 
 

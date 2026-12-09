@@ -30,3 +30,40 @@ def test_get_sleep_stats_with_filter():
     for record in data:
         assert record["sleep_duration"] >= 7.0
 
+
+# Jacy: Check that sleep disorder data is returned
+def test_get_sleep_disorder_stats():
+    response = client.get("/sleep/disorders")
+    assert response.status_code == 200
+
+    data = response.json()
+    assert isinstance(data, list)
+    assert len(data) > 0
+
+    for record in data:
+        assert "sleep_disorder" in record
+        assert "average_quality" in record
+        assert "average_stress" in record
+
+
+# Jacy: Check that caching works
+def test_sleep_disorder_cache(monkeypatch):
+    import main
+
+    main.cache.invalidate()
+
+    calls = {"count": 0}
+    original_get = main.storage.get
+
+    def count_calls():
+        calls["count"] += 1
+        return original_get()
+
+    monkeypatch.setattr(main.storage, "get", count_calls)
+
+    client.get("/sleep/disorders")
+    client.get("/sleep/disorders")
+
+    assert calls["count"] == 1
+
+    main.cache.invalidate()
