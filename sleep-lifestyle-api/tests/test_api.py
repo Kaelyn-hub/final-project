@@ -67,3 +67,15 @@ def test_sleep_disorder_cache(monkeypatch):
     assert calls["count"] == 1
 
     main.cache.invalidate()
+
+# Bridget - check if nobody matches age range, should return an empty group, not an error
+def test_sleep_profile_no_matches():
+    response = client.get(
+        "/sleep/profile", params={"age": 90, "age_range": 0, "gender": "All"}
+    )
+    assert response.status_code == 200
+
+    data = response.json()
+    assert data["count"] == 0
+    assert data["group"] is None
+    assert data["small_group"] is True
