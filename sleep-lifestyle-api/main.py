@@ -228,6 +228,7 @@ def occupation_summary():
     result = summary.to_dict(orient="records")
     return result
 
+
 @app.get("/sleep/stats", response_model=list[SleepStatsResponse])
 def get_sleep_stats(
     min_hours: float = Query(default=5.8, ge=5.8)):
@@ -236,6 +237,7 @@ def get_sleep_stats(
     filtered_df = df[df["sleep_duration"] >= min_hours]
 
     if filtered_df.empty:
+        logger.info(f"No sleep data matches input")
         raise HTTPException(status_code=404, detail="No sleep data matches input")
 
     stats = (
@@ -245,8 +247,8 @@ def get_sleep_stats(
         )
         .reset_index())
     stats = stats.round(2)
-
     return stats.to_dict(orient="records")
+
 
 # Jacy: Sleep Disorder Comparison
 @app.get("/sleep/disorders")
