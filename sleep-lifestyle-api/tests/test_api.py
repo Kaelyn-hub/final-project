@@ -79,3 +79,30 @@ def test_sleep_profile_no_matches():
     assert data["count"] == 0
     assert data["group"] is None
     assert data["small_group"] is True
+
+#Kaelyn - check that occupation summary data is returned
+def test_get_occupation_summary():
+    response = client.get("/occupation-summary")
+    assert response.status_code == 200
+
+    data = response.json()
+    assert isinstance(data, list)
+    assert len(data) > 0
+
+    for record in data:
+        assert "occupation" in record
+        assert "total_people" in record
+        assert "avg_sleep_duration" in record
+        assert "avg_sleep_quality" in record
+        assert "avg_stress_level" in record
+
+#Check that empty data returns a 400 error 
+def test_occupation_summary_no_data(monkeypatch):
+    import main
+
+    main.cache.invalidate()
+    monkeypatch.setattr(main.storage, "get", lambda: pd.DataFrame())
+
+    response = client.get("/occupation-summary")
+    assert response.status_code == 400
+    assert response.json()["detail"] == "No sleep records available."
