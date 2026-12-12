@@ -6,7 +6,7 @@ from main import app
 client = TestClient(app)
 
 
-#Making sure that the endpoint returns data
+#Sam: Making sure that the endpoint returns data
 def test_get_sleep_stats():
     response = client.get("/sleep/stats")
     assert response.status_code == 200
@@ -21,7 +21,7 @@ def test_get_sleep_stats():
         assert "average_quality" in record
 
 
-#Making sure that the endpoint filters the data correctly
+#Sam: Making sure that the endpoint filters the data correctly
 def test_get_sleep_stats_with_filter():
     response = client.get("/sleep/stats?min_hours=7.0")
     assert response.status_code == 200
