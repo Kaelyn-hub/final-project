@@ -18,7 +18,6 @@ tab1, tab2, tab3, tab4 = st.tabs(["Sleep By Occupation", "Sleep Duration and Hea
 
 
 #Kaelyn's feature:
-
 with tab1: 
     st.title("Sleep Health Explorer")
     st.write("Explore how sleep duration, sleep quality, and stress levels vary by occupation")
@@ -112,6 +111,7 @@ with tab1:
         logger.info(
             f"Displayed occupation summary: groups={len(occupation_df)}"
         )
+
 
 #Sam's feature
 with tab2:
