@@ -5,7 +5,6 @@ from main import app
 
 client = TestClient(app)
 
-
 #Making sure that the endpoint returns data
 def test_get_sleep_stats():
     response = client.get("/sleep/stats")
@@ -20,7 +19,6 @@ def test_get_sleep_stats():
         assert "average_stress" in record
         assert "average_quality" in record
 
-
 #Making sure that the endpoint filters the data correctly
 def test_get_sleep_stats_with_filter():
     response = client.get("/sleep/stats?min_hours=7.0")
@@ -29,7 +27,6 @@ def test_get_sleep_stats_with_filter():
     data = response.json()
     for record in data:
         assert record["sleep_duration"] >= 7.0
-
 
 # Jacy: Check that sleep disorder data is returned
 def test_get_sleep_disorder_stats():
@@ -44,7 +41,6 @@ def test_get_sleep_disorder_stats():
         assert "sleep_disorder" in record
         assert "average_quality" in record
         assert "average_stress" in record
-
 
 # Jacy: Check that caching works
 def test_sleep_disorder_cache(monkeypatch):
@@ -80,7 +76,7 @@ def test_sleep_profile_no_matches():
     assert data["group"] is None
     assert data["small_group"] is True
 
-#Kaelyn - check that occupation summary data is returned
+#Kaelyn - check that occupation summary data is correctly returned:
 def test_get_occupation_summary():
     response = client.get("/occupation-summary")
     assert response.status_code == 200
@@ -102,7 +98,6 @@ def test_occupation_summary_no_data(monkeypatch):
 
     main.cache.invalidate()
     monkeypatch.setattr(main.storage, "get", lambda: pd.DataFrame())
-
     response = client.get("/occupation-summary")
     assert response.status_code == 400
     assert response.json()["detail"] == "No sleep records available."

@@ -252,8 +252,6 @@ def get_sleep_stats(
     stats = stats.round(2)
     return stats.to_dict(orient="records")
 
-
-
 # Jacy: Sleep Disorder Comparison
 @app.get("/sleep/disorders")
 def get_sleep_disorder_stats():
@@ -291,8 +289,6 @@ def get_sleep_disorder_stats():
     )
 
     return result
-
-
 
 @app.get("/sleep/profile", response_model=SleepProfileResponse)
 def get_sleep_profile(
