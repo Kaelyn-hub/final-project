@@ -205,6 +205,10 @@ def process_records(config: ProcessConfig):
 
 @app.get("/occupation-summary", response_model=list[dict])
 def occupation_summary():
+    cached = cache.get_params("occupation-summary", {})
+    if cached is not None:
+        return cached
+
     df = storage.get()
 
     if df.empty:
@@ -222,12 +226,11 @@ def occupation_summary():
             avg_stress_level=("stress_level", "mean"),
         )
         .reset_index()
+        .to_dict(orient="records")
     )
 
-    summary = summary.round(2)
-    result = summary.to_dict(orient="records")
-    return result
-
+    cache.set_params("occupation-summary", {}, summary)
+    return summary
 
 @app.get("/sleep/stats", response_model=list[SleepStatsResponse])
 def get_sleep_stats(
@@ -248,8 +251,6 @@ def get_sleep_stats(
         .reset_index())
     stats = stats.round(2)
     return stats.to_dict(orient="records")
-
-
 
 # Jacy: Sleep Disorder Comparison
 @app.get("/sleep/disorders")
@@ -288,8 +289,6 @@ def get_sleep_disorder_stats():
     )
 
     return result
-
-
 
 @app.get("/sleep/profile", response_model=SleepProfileResponse)
 def get_sleep_profile(

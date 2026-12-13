@@ -5,6 +5,7 @@ from main import app
 
 client = TestClient(app)
 
+#Making sure that the endpoint returns data
 
 #Sam: Making sure that the endpoint returns data
 def test_get_sleep_stats():
@@ -20,6 +21,7 @@ def test_get_sleep_stats():
         assert "average_stress" in record
         assert "average_quality" in record
 
+#Making sure that the endpoint filters the data correctly
 
 #Sam: Making sure that the endpoint filters the data correctly
 def test_get_sleep_stats_with_filter():
@@ -29,7 +31,6 @@ def test_get_sleep_stats_with_filter():
     data = response.json()
     for record in data:
         assert record["sleep_duration"] >= 7.0
-
 
 # Jacy: Check that sleep disorder data is returned
 def test_get_sleep_disorder_stats():
@@ -44,7 +45,6 @@ def test_get_sleep_disorder_stats():
         assert "sleep_disorder" in record
         assert "average_quality" in record
         assert "average_stress" in record
-
 
 # Jacy: Check that caching works
 def test_sleep_disorder_cache(monkeypatch):
@@ -79,3 +79,29 @@ def test_sleep_profile_no_matches():
     assert data["count"] == 0
     assert data["group"] is None
     assert data["small_group"] is True
+
+#Kaelyn - check that occupation summary data is correctly returned:
+def test_get_occupation_summary():
+    response = client.get("/occupation-summary")
+    assert response.status_code == 200
+
+    data = response.json()
+    assert isinstance(data, list)
+    assert len(data) > 0
+
+    for record in data:
+        assert "occupation" in record
+        assert "total_people" in record
+        assert "avg_sleep_duration" in record
+        assert "avg_sleep_quality" in record
+        assert "avg_stress_level" in record
+
+#Check that empty data returns a 400 error 
+def test_occupation_summary_no_data(monkeypatch):
+    import main
+
+    main.cache.invalidate()
+    monkeypatch.setattr(main.storage, "get", lambda: pd.DataFrame())
+    response = client.get("/occupation-summary")
+    assert response.status_code == 400
+    assert response.json()["detail"] == "No sleep records available."
