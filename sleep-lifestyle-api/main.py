@@ -232,6 +232,7 @@ def occupation_summary():
     cache.set_params("occupation-summary", {}, summary)
     return summary
 
+#Sam's endpoint/feature
 @app.get("/sleep/stats", response_model=list[SleepStatsResponse])
 def get_sleep_stats(
     min_hours: float = Query(default=5.8, ge=5.8)):
